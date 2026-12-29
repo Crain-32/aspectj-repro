@@ -1,0 +1,29 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.2.1'
+}
+
+repositories { mavenCentral() }
+
+configurations { weaver }
+
+dependencies {
+    def bom = platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+    implementation bom
+    weaver bom
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.security:spring-security-aspects'
+    weaver 'org.aspectj:aspectjweaver'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// Load-time weaving
+tasks.named('bootRun') { jvmArgs "-javaagent:${configurations.weaver.singleFile}" }
+tasks.named('test') {
+    useJUnitPlatform()
+    jvmArgs "-javaagent:${configurations.weaver.singleFile}"
+    forkEvery = 1 // the aspects are singletons per JVM
+    testLogging { events 'passed', 'failed'; exceptionFormat = 'short' }
+}
