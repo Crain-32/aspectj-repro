@@ -1,0 +1,54 @@
+import org.springframework.boot.gradle.plugin.SpringBootPlugin
+
+plugins {
+    id 'java'
+    id 'org.springframework.boot' // version: bootVersion in gradle.properties, or -PbootVersion=...
+}
+
+repositories {
+    mavenCentral()
+}
+
+configurations {
+    weaver
+}
+
+dependencies {
+    implementation platform(SpringBootPlugin.BOM_COORDINATES)
+    implementation bootVersion.startsWith('3.') ? 'org.springframework.boot:spring-boot-starter-web'
+            : 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.security:spring-security-aspects'
+
+    weaver platform(SpringBootPlugin.BOM_COORDINATES)
+    weaver 'org.aspectj:aspectjweaver'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// The load-time weaving agent, next to the application JAR: build/libs/aspectjweaver.jar
+tasks.register('weaverAgent', Copy) {
+    from configurations.weaver
+    into layout.buildDirectory.dir('libs')
+    rename { 'aspectjweaver.jar' }
+}
+
+tasks.named('bootJar') {
+    archiveFileName = 'app.jar'
+    finalizedBy 'weaverAgent'
+}
+
+tasks.named('jar') {
+    enabled = false
+}
+
+tasks.named('bootRun') {
+    jvmArgs "-javaagent:${configurations.weaver.singleFile}"
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    jvmArgs "-javaagent:${configurations.weaver.singleFile}"
+    forkEvery = 1 // the aspects are singletons per JVM
+}

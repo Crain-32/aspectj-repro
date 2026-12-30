@@ -1,0 +1,7 @@
+pluginManagement {
+    plugins {
+        id 'org.springframework.boot' version "$bootVersion"
+    }
+}
+
+rootProject.name = 'aspectj-repro'

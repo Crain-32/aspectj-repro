@@ -1,8 +1,0 @@
-<!-- Merged with the META-INF/aop.xml in spring-security-aspects, which lists the aspects.
-     dump writes each class to ./_ajdump/_before (as loaded) and ./_ajdump (as woven). -->
-<aspectj>
-    <weaver options="-showWeaveInfo">
-        <include within="repro.*"/>
-        <dump within="repro.*" beforeandafter="true"/>
-    </weaver>
-</aspectj>

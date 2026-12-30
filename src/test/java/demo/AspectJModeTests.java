@@ -22,12 +22,12 @@ class AspectJModeTests {
 
     @Test
     void methodLevelRuleIsEnforced() throws Exception {
-        assertThat(status("/method-level")).isEqualTo(403);
+        assertThat(status("/method/pre-authorize")).isEqualTo(403);
     }
 
     @Test
     void classLevelRuleIsEnforced() throws Exception {
-        assertThat(status("/class-level")).isEqualTo(403);
+        assertThat(status("/class/pre-authorize")).isEqualTo(403);
     }
 
     int status(String path) throws Exception {

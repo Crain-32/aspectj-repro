@@ -1,0 +1,40 @@
+Built build/libs/app.jar with: spring-boot-3.5.16 spring-security-aspects-6.5.11 
+
+== proxy: java -jar ../libs/app.jar --spring.profiles.active=proxy
+/method/pre-authorize         403 
+/class/pre-authorize          403 
+/class/post-authorize         403 
+/class/pre-filter?values=a,b  200 received []
+/class/post-filter            200 []
+/class/secured                403 
+
+== aspectj: java -javaagent:../libs/aspectjweaver.jar -jar ../libs/app.jar --spring.profiles.active=aspectj
+/method/pre-authorize         403 
+/class/pre-authorize          200 EXECUTED
+/class/post-authorize         200 EXECUTED
+/class/pre-filter?values=a,b  200 received [a, b]
+/class/post-filter            200 ["a","b"]
+/class/secured                403 
+
+== Classes dumped by the weaver: before vs after
+PreAuthorizeOnMethod   woven      687 -> 2902 bytes
+PreAuthorizeOnClass    IDENTICAL  684 -> 684 bytes
+PostAuthorizeOnClass   IDENTICAL  688 -> 688 bytes
+PreFilterOnClass       IDENTICAL  1556 -> 1556 bytes
+PostFilterOnClass      IDENTICAL  902 -> 902 bytes
+SecuredOnClass         woven      663 -> 2844 bytes
+
+== PreAuthorizeOnClass after weaving
+Compiled from "DemoApplication.java"
+class demo.PreAuthorizeOnClass {
+  demo.PreAuthorizeOnClass();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  public java.lang.String get();
+    Code:
+       0: ldc           #7                  // String EXECUTED
+       2: areturn
+}
